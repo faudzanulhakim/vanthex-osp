@@ -14,6 +14,7 @@
   <img alt="Python" src="https://img.shields.io/badge/python-3.12-blue">
   <img alt="Engine" src="https://img.shields.io/badge/engine-self--built-success">
   <img alt="Tests" src="https://img.shields.io/badge/tests-900%2B%20passing-brightgreen">
+  <img alt="License" src="https://img.shields.io/badge/license-MIT-green">
 </p>
 
 ---
@@ -426,4 +427,4 @@ Use VANTHEX only on systems you own or are explicitly authorized to
 test. Unauthorized scanning may be illegal in your jurisdiction.
 Provided for professional security assessment and education.
 
-© 2026 VANTHEX. All rights reserved until a license is published.
+Licensed under the [MIT License](LICENSE). © 2026 faudzanulhakim.

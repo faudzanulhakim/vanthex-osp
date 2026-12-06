@@ -262,8 +262,11 @@ def diff_scans(scan_id):
     with _db() as c:
         prev = c.execute(
             "SELECT id, started_at FROM scans WHERE target=? AND scan_type=? "
-            "AND profile=? AND started_at<? ORDER BY started_at DESC LIMIT 1",
-            (cur["target"], cur["scan_type"], cur["profile"], cur["started_at"])).fetchone()
+            "AND profile=? AND (started_at<? OR (started_at=? AND rowid < "
+            "(SELECT rowid FROM scans WHERE id=?))) "
+            "ORDER BY started_at DESC, rowid DESC LIMIT 1",
+            (cur["target"], cur["scan_type"], cur["profile"],
+             cur["started_at"], cur["started_at"], cur["id"])).fetchone()
     cur_f = {_key(f): f for f in get_findings(scan_id)}
     if not prev:
         return {"previous_scan_id": None,

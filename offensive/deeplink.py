@@ -26,8 +26,12 @@ from urllib.parse import quote
 
 if __package__ in (None, ""):
     # Script-mode execution (python offensive/deeplink.py): the project
-    # root must be importable for the vulnscan2 dependency below.
-    sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    # root and module subfolders must be importable for vulnscan2.
+    _root = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+    for _sub in ("", "engine", "webapp", "tools", "offensive", "scripts"):
+        _p = os.path.join(_root, _sub) if _sub else _root
+        if _p not in sys.path:
+            sys.path.insert(0, _p)
 
 try:
     from defusedxml import ElementTree as ET

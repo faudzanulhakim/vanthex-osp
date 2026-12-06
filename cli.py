@@ -11,7 +11,14 @@ like the web UI's authorization gate.
 """
 import argparse
 import json
+import os
 import sys
+
+_ROOT = os.path.dirname(os.path.abspath(__file__))
+for _sub in ("", "webapp", "engine", "tools", "offensive", "scripts"):
+    _p = os.path.join(_ROOT, _sub) if _sub else _ROOT
+    if _p not in sys.path:
+        sys.path.insert(0, _p)
 
 
 def _emit(obj):

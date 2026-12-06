@@ -120,7 +120,7 @@ class SnapshotStore:
         or None when no snapshot exists yet."""
         row = self.conn.execute(
             "SELECT state FROM snapshot_meta WHERE target=? AND id<>'__schema__' "
-            "ORDER BY captured_at DESC LIMIT 1", (target,)).fetchone()
+            "ORDER BY captured_at DESC, id DESC LIMIT 1", (target,)).fetchone()
         if not row:
             return None
         try:
@@ -135,7 +135,7 @@ class SnapshotStore:
         if target:
             sql += " AND target=?"
             args.append(target)
-        sql += " ORDER BY captured_at DESC"
+        sql += " ORDER BY captured_at DESC, id DESC"
         return [dict(r) for r in self.conn.execute(sql, args)]
 
 

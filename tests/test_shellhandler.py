@@ -169,7 +169,7 @@ class TestPostexCLI(unittest.TestCase):
     def test_help_shows_subcommands(self):
         # run via the module so paths are absolute (pytest cwd may differ)
         r = subprocess.run(
-            [sys.executable, "postex.py", "--help"],
+            [sys.executable, os.path.join("tools", "postex.py"), "--help"],
             cwd=ROOT, capture_output=True, text=True, timeout=10)
         stdout = r.stdout or ""
         self.assertIn("usage:", stdout)
@@ -178,13 +178,13 @@ class TestPostexCLI(unittest.TestCase):
             self.assertIn(sub, stdout)
 
     def test_connect_requires_target(self):
-        r = subprocess.run([sys.executable, "postex.py", "connect"],
-                           capture_output=True, text=True, timeout=10)
+        r = subprocess.run([sys.executable, os.path.join("tools", "postex.py"), "connect"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=10)
         self.assertNotEqual(r.returncode, 0)
 
     def test_exec_requires_mode(self):
-        r = subprocess.run([sys.executable, "postex.py", "exec", "id"],
-                           capture_output=True, text=True, timeout=10)
+        r = subprocess.run([sys.executable, os.path.join("tools", "postex.py"), "exec", "id"],
+                           cwd=ROOT, capture_output=True, text=True, timeout=10)
         self.assertNotEqual(r.returncode, 0)
 
 

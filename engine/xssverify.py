@@ -164,6 +164,9 @@ def _parse(body):
     back to BeautifulSoup/html.parser. Returns root element or None."""
     if not body:
         return None
+    # HTML5 treats `/` right after a tag name (e.g. `<svg/onload=...>`) as an
+    # attribute separator; libxml2/lxml does not, so normalize it first.
+    body = re.sub(r"<([A-Za-z][A-Za-z0-9:-]*)/+(?=[A-Za-z])", r"<\1 ", body)
     try:
         from lxml import html as lhtml
         return lhtml.fromstring(body)

@@ -11,6 +11,7 @@ Upgrade v3:
   (the dead loop in the old version is gone), + standard certificate verification
   results (self-signed/expired/hostname mismatch land in verify_error), cipher bits, not_before.
 """
+import os
 import socket
 import time
 import ssl
@@ -230,9 +231,19 @@ def _connect_opens_selectors(host, ports, timeout=1.5, max_inflight=256):
         left = deadline - time.time()
         if left <= 0:
             break
-        for key, _mask in sel.select(timeout=max(0.0, min(0.25, left))):
-            sk, port = pending.pop(key.fileobj.fileno(),
-                                    (key.fileobj, key.data))
+        if os.name == "nt":
+            import select as _select
+            _socks = [sk for sk, _ in pending.values()]
+            _, _w, _x = _select.select([], _socks, _socks,
+                                       max(0.0, min(0.25, left)))
+            _ready = list(dict.fromkeys(_w + _x))
+        else:
+            _ready = [key.fileobj for key, _mask in
+                      sel.select(timeout=max(0.0, min(0.25, left)))]
+        for _fobj in _ready:
+            sk, port = pending.pop(_fobj.fileno(), (_fobj, None))
+            if port is None:
+                continue
             try:
                 err = sk.getsockopt(socket.SOL_SOCKET, socket.SO_ERROR)
                 if err == 0:

@@ -159,10 +159,11 @@ def _delay_scaling_test(R, payload, cancelled=None):
     if t1 is None or t2 is None:
         return {"ok": False, "evidence": "scaling pair unavailable "
                 "(request failures)"}
-    ok = t2 >= _to.SCALING_RATIO * t1
+    ok = bool(t1 > 0 and t2 > 0 and t2 >= _to.SCALING_RATIO * t1)
+    ratio_s = f"{(t2 / t1):.2f}" if t1 > 0 else "n/a"
     return {"ok": ok,
             "evidence": f"scaling pair: sleep-1 {t1:.2f}s vs sleep-2 "
-                        f"{t2:.2f}s (ratio {(t2 / t1):.2f}, "
+                        f"{t2:.2f}s (ratio {ratio_s}, "
                         f"need {_to.SCALING_RATIO:.2f})"}
 
 
@@ -4584,7 +4585,7 @@ def c_stored_xss(ctx, add):
     for form, action, inputs in plantable:
         if len(planted) >= 5:
             break
-        payload = f"<svg/onload={marks['inner']}{len(planted)}>"
+        payload = f"<svg onload={marks['inner']}{len(planted)}>"
         data = "&".join(f"{quote(n, safe='')}={quote(payload, safe='')}"
                         for n in inputs[:4])
         try:

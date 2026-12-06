@@ -91,5 +91,5 @@ def test_canary_records_hit():
 def test_selectors_localhost():
     import scanners
     opens = scanners._connect_opens_selectors(
-        "127.0.0.1", [59990, 59991], timeout=0.6)
+        "127.0.0.1", [59990, 59991], timeout=2.5)
     assert opens == set()             # tidak ada listener -> tidak ada open

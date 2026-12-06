@@ -143,12 +143,16 @@ class _Handler(BaseHTTPRequestHandler):
             self._send(404, {"error": "not found"})
 
     def do_POST(self):
+        try:
+            length = int(self.headers.get("Content-Length") or 0)
+        except Exception:
+            length = 0
+        raw = self.rfile.read(min(max(length, 0), 1048576)) if length > 0 else b""
         if not self._authed():
             self._send(401, {"error": "unauthorized"})
             return
         try:
-            length = int(self.headers.get("Content-Length") or 0)
-            payload = json.loads(self.rfile.read(length) or b"{}")
+            payload = json.loads(raw or b"{}")
         except Exception:
             self._send(400, {"error": "bad json"})
             return

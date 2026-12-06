@@ -141,8 +141,13 @@ class TestDiffModeSummary(unittest.TestCase):
         store.init_v32()
 
     def tearDown(self):
+        import gc
         store.DB_PATH = self._old
-        os.unlink(self.tmp.name)
+        gc.collect()
+        try:
+            os.unlink(self.tmp.name)
+        except PermissionError:
+            pass
 
     def _scan(self, findings):
         return store.save_scan("t.local", "vulnscan", "passive-full",
